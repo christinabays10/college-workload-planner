@@ -5,40 +5,364 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BalanceU</title>
   <style>
+    :root {
+      --lavender: #e9e3f7;
+      --lavender-deep: #5b4b8a;
+      --text: #24212e;
+      --muted: #5f5a6e;
+      --card: #ffffff;
+      --bg: #f8f7fc;
+      --border: #e2deee;
+
+      --c-classes: #6c5ce7;
+      --c-studying: #0984e3;
+      --c-employment: #e17055;
+      --c-exercise: #00b894;
+      --c-personal: #fdcb6e;
+      --c-sleep: #a29bfe;
+      --c-free: #dfe6e9;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #222;
-      background: #f7f7f9;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
     }
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+
+    header {
+      background: var(--lavender);
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
     }
-    h1 {
-      font-size: 3rem;
+    header h1 {
       margin: 0;
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      color: var(--lavender-deep);
+      letter-spacing: -0.02em;
     }
+    header p {
+      margin: 0.4rem 0 0;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2rem;
+    }
+
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    section > h2 {
+      margin-top: 0;
+      color: var(--lavender-deep);
+    }
+
+    .problem p { margin: 0.5rem 0; }
+
+    /* Sliders */
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem 1.5rem;
+    }
+    .slider label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .slider label .swatch {
+      display: inline-block;
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 3px;
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .slider output {
+      font-weight: 400;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .slider input[type="range"] {
+      width: 100%;
+      accent-color: var(--lavender-deep);
+      margin-top: 0.3rem;
+    }
+
+    /* Summary */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 1rem;
+    }
+    .stat {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .stat .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stat .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    /* Stacked bar */
+    .bar {
+      display: flex;
+      height: 32px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--c-free);
+    }
+    .bar span {
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+    .legend {
+      list-style: none;
+      padding: 0;
+      margin: 0.8rem 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.2rem;
+      font-size: 0.9rem;
+    }
+    .legend li { display: flex; align-items: center; gap: 0.4rem; }
+    .legend .swatch {
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 3px;
+    }
+
+    /* Assessment */
+    .assessment {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge.manageable { background: #d4f5e9; color: #0b6b4a; }
+    .badge.tight      { background: #fff1cc; color: #8a5a00; }
+    .badge.overloaded { background: #fde0dd; color: #a12a1c; }
+
+    .warning {
+      margin-top: 0.8rem;
+      padding: 0.7rem 1rem;
+      border-left: 4px solid #d63031;
+      background: #fdecea;
+      border-radius: 6px;
+      color: #8e1e14;
+    }
+    .capacity {
+      margin-top: 0.8rem;
+      font-size: 1.05rem;
+    }
+
+    .did-it-work h3 { margin-bottom: 0.3rem; }
+    .did-it-work .placeholder {
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 0;
+    }
+
     footer {
       text-align: center;
-      padding: 1rem;
-      font-size: 0.9rem;
-      color: #555;
-      border-top: 1px solid #ddd;
+      padding: 1.2rem 1rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 480px) {
+      section { padding: 1.1rem; }
+      .stat .value { font-size: 1.35rem; }
     }
   </style>
 </head>
 <body>
-  <main>
+  <header>
     <h1>BalanceU</h1>
+    <p>Plan smarter. Study better. Live balanced.</p>
+  </header>
+
+  <main>
+    <section class="problem">
+      <h2>The Problem</h2>
+      <p>The problem: [paste your line]</p>
+      <p>How I found it: [paste your line]</p>
+      <p>What "fixed" looks like: [paste your line]</p>
+    </section>
+
+    <section class="tool">
+      <h2>Plan Your Week</h2>
+      <div class="sliders" id="sliders"></div>
+
+      <div class="summary" aria-live="polite">
+        <div class="stat">
+          <div class="label">Committed hours</div>
+          <div class="value"><span id="committed">0</span> / 168</div>
+        </div>
+        <div class="stat">
+          <div class="label">Free time remaining</div>
+          <div class="value"><span id="free">0</span> hrs</div>
+        </div>
+      </div>
+
+      <div class="bar" id="bar" role="img" aria-label="Weekly hours breakdown"></div>
+      <ul class="legend" id="legend"></ul>
+
+      <div class="assessment" aria-live="polite">
+        <strong>Workload assessment:</strong>
+        <span class="badge" id="badge"></span>
+      </div>
+      <div class="warning" id="sleep-warning" hidden>
+        Heads up: you're planning less than 7 hours of sleep per night.
+        Most college students need 7–9 hours to stay healthy and focused.
+      </div>
+      <p class="capacity" id="capacity" aria-live="polite"></p>
+    </section>
+
+    <section class="did-it-work">
+      <h2>Did It Work?</h2>
+      <h3>How it was used, and by whom</h3>
+      <h3>Did it fix the problem? How do you know?</h3>
+      <h3>What I changed after testing</h3>
+    </section>
   </main>
+
   <footer>
     <p>Built by Christina Bays</p>
   </footer>
+
+  <script>
+    const HOURS_IN_WEEK = 168;
+    const FREE_TARGET = 15;
+
+    // perNight: value is hours per night and counts x7 toward the week
+    const categories = [
+      { id: "classes",    label: "Classes",                    color: "var(--c-classes)",    min: 0, max: 40, step: 1,   value: 15 },
+      { id: "studying",   label: "Studying",                   color: "var(--c-studying)",   min: 0, max: 50, step: 1,   value: 20 },
+      { id: "employment", label: "Employment",                 color: "var(--c-employment)", min: 0, max: 40, step: 1,   value: 10 },
+      { id: "exercise",   label: "Exercise",                   color: "var(--c-exercise)",   min: 0, max: 20, step: 1,   value: 4 },
+      { id: "personal",   label: "Meals, commuting & personal", color: "var(--c-personal)",   min: 0, max: 50, step: 1,   value: 21 },
+      { id: "sleep",      label: "Sleep",                      color: "var(--c-sleep)",      min: 4, max: 12, step: 0.5, value: 7.5, perNight: true }
+    ];
+
+    const slidersEl = document.getElementById("sliders");
+    const barEl = document.getElementById("bar");
+    const legendEl = document.getElementById("legend");
+
+    const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+
+    // Build sliders, bar segments and legend
+    categories.forEach(cat => {
+      const wrap = document.createElement("div");
+      wrap.className = "slider";
+      wrap.innerHTML = `
+        <label for="${cat.id}">
+          <span><span class="swatch" style="background:${cat.color}"></span>${cat.label}</span>
+          <output id="${cat.id}-out" for="${cat.id}"></output>
+        </label>
+        <input type="range" id="${cat.id}" min="${cat.min}" max="${cat.max}" step="${cat.step}" value="${cat.value}">
+      `;
+      slidersEl.appendChild(wrap);
+      cat.input = wrap.querySelector("input");
+      cat.output = wrap.querySelector("output");
+      cat.input.addEventListener("input", update);
+
+      cat.segment = document.createElement("span");
+      cat.segment.style.background = cat.color;
+      barEl.appendChild(cat.segment);
+
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="swatch" style="background:${cat.color}"></span><span>${cat.label}: <span class="hrs"></span> hrs</span>`;
+      legendEl.appendChild(li);
+      cat.legendHrs = li.querySelector(".hrs");
+    });
+
+    const freeSegment = document.createElement("span");
+    freeSegment.style.background = "var(--c-free)";
+    barEl.appendChild(freeSegment);
+    const freeLi = document.createElement("li");
+    freeLi.innerHTML = `<span class="swatch" style="background:var(--c-free); border:1px solid #b2bec3"></span><span>Free time: <span class="hrs"></span> hrs</span>`;
+    legendEl.appendChild(freeLi);
+    const freeLegendHrs = freeLi.querySelector(".hrs");
+
+    function update() {
+      let committed = 0;
+      categories.forEach(cat => {
+        const v = parseFloat(cat.input.value);
+        cat.weekly = cat.perNight ? v * 7 : v;
+        committed += cat.weekly;
+        cat.output.textContent = cat.perNight
+          ? `${fmt(v)} hrs/night (${fmt(cat.weekly)}/wk)`
+          : `${fmt(v)} hrs/wk`;
+      });
+
+      const free = HOURS_IN_WEEK - committed;
+      document.getElementById("committed").textContent = fmt(committed);
+      document.getElementById("free").textContent = fmt(free);
+
+      // Bar: scale to 168, or to total committed if over
+      const scale = Math.max(HOURS_IN_WEEK, committed);
+      categories.forEach(cat => {
+        cat.segment.style.width = (cat.weekly / scale * 100) + "%";
+        cat.legendHrs.textContent = fmt(cat.weekly);
+      });
+      freeSegment.style.width = (Math.max(free, 0) / scale * 100) + "%";
+      freeLegendHrs.textContent = fmt(Math.max(free, 0));
+      barEl.setAttribute("aria-label",
+        categories.map(c => `${c.label} ${fmt(c.weekly)} hours`).join(", ") +
+        `, free time ${fmt(Math.max(free, 0))} hours`);
+
+      // Assessment
+      const badge = document.getElementById("badge");
+      if (free >= FREE_TARGET) {
+        badge.textContent = "Manageable";
+        badge.className = "badge manageable";
+      } else if (free >= 5) {
+        badge.textContent = "Tight";
+        badge.className = "badge tight";
+      } else {
+        badge.textContent = "Overloaded";
+        badge.className = "badge overloaded";
+      }
+
+      const sleep = parseFloat(categories.find(c => c.id === "sleep").input.value);
+      document.getElementById("sleep-warning").hidden = sleep >= 7;
+
+      const extra = Math.max(0, Math.floor(free - FREE_TARGET));
+      document.getElementById("capacity").textContent = extra > 0
+        ? `You could add about ${extra} more work hours while keeping ${FREE_TARGET} free hours.`
+        : `You could add about 0 more work hours — you're already below ${FREE_TARGET} free hours.`;
+    }
+
+    update();
+  </script>
 </body>
 </html>
