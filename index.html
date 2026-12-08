@@ -21,6 +21,7 @@
       --c-personal: #fdcb6e;
       --c-sleep: #a29bfe;
       --c-free: #dfe6e9;
+      --c-tasks: #e84393;
     }
 
     * { box-sizing: border-box; }
@@ -196,7 +197,140 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Buttons & form controls */
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--lavender-deep);
+      background: var(--lavender-deep);
+      color: #fff;
+      padding: 0.5rem 1rem;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--lavender-deep);
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #b8a9e8;
+      outline-offset: 2px;
+    }
+    .tool-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--lavender-deep); }
+
+    .intro { color: var(--muted); margin-top: -0.4rem; }
+
+    /* Task list */
+    .task-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 0.8fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    .task-form label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      font-weight: 600;
+      gap: 0.25rem;
+    }
+    .task-form input {
+      font: inherit;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      width: 100%;
+    }
+    .task-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .task {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.2rem;
+      border-top: 1px solid var(--border);
+    }
+    .task input[type="checkbox"] {
+      width: 1.2rem; height: 1.2rem; accent-color: var(--lavender-deep);
+    }
+    .task .name { font-weight: 600; overflow-wrap: anywhere; }
+    .task .meta { font-size: 0.85rem; color: var(--muted); }
+    .task.done .name { text-decoration: line-through; color: var(--muted); }
+    .task .hours { white-space: nowrap; color: var(--muted); }
+    .task .delete {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.25rem 0.5rem;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .task .delete:hover { color: #d63031; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.05rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.4rem;
+    }
+    .tag.overdue { background: #fde0dd; color: #a12a1c; }
+    .tag.soon    { background: #fff1cc; color: #8a5a00; }
+    .empty { color: var(--muted); font-style: italic; }
+
+    /* Tips */
+    .tips-list { padding-left: 1.2rem; margin: 0.5rem 0 0; }
+    .tips-list li { margin-bottom: 0.5rem; }
+    .tips-status {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    .techniques {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .technique {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .technique h4 { margin: 0 0 0.3rem; color: var(--lavender-deep); }
+    .technique p { margin: 0; font-size: 0.95rem; }
+
     [hidden] { display: none !important; }
+
+    @media (max-width: 640px) {
+      .task-form { grid-template-columns: 1fr 1fr; }
+      .task-form .task-name { grid-column: 1 / -1; }
+      .task-form button { grid-column: 1 / -1; }
+    }
 
     @media (max-width: 480px) {
       section { padding: 1.1rem; }
@@ -245,6 +379,87 @@
         Most college students need 7–9 hours to stay healthy and focused.
       </div>
       <p class="capacity" id="capacity" aria-live="polite"></p>
+
+      <div class="tool-actions">
+        <label class="toggle">
+          <input type="checkbox" id="include-tasks" checked>
+          Include task hours due in the next 7 days
+        </label>
+        <button type="button" class="secondary" id="reset">Reset to sample week</button>
+      </div>
+    </section>
+
+    <section class="tasks">
+      <h2>Tasks &amp; Assignments</h2>
+      <p class="intro">Add assignments, exams, and projects with an estimate of how long they'll take.
+        Unfinished tasks due in the next 7 days are added to your weekly plan above.</p>
+
+      <form class="task-form" id="task-form">
+        <label class="task-name">Task
+          <input type="text" id="task-name" placeholder="e.g. Biology lab report" required maxlength="100">
+        </label>
+        <label>Due date
+          <input type="date" id="task-due" required>
+        </label>
+        <label>Est. hours
+          <input type="number" id="task-hours" min="0.5" max="100" step="0.5" value="2" required>
+        </label>
+        <button type="submit">Add task</button>
+      </form>
+
+      <div class="task-stats" aria-live="polite">
+        <div class="stat">
+          <div class="label">Open tasks</div>
+          <div class="value" id="open-count">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Hours due in next 7 days</div>
+          <div class="value"><span id="week-task-hours">0</span> hrs</div>
+        </div>
+        <div class="stat">
+          <div class="label">Completed</div>
+          <div class="value" id="done-count">0</div>
+        </div>
+      </div>
+
+      <ul class="task-list" id="task-list"></ul>
+      <p class="empty" id="task-empty">No tasks yet. Add your first assignment above.</p>
+    </section>
+
+    <section class="tips">
+      <h2>Tips &amp; Study Resources</h2>
+      <div class="tips-status" aria-live="polite">
+        <strong>Based on your plan:</strong>
+        <ul class="tips-list" id="tips-list"></ul>
+      </div>
+
+      <h3>Study techniques to try</h3>
+      <div class="techniques">
+        <div class="technique">
+          <h4>Pomodoro</h4>
+          <p>Work for 25 minutes, then take a 5-minute break. After four rounds, take a longer 15–30 minute break.</p>
+        </div>
+        <div class="technique">
+          <h4>Time blocking</h4>
+          <p>Give every task a specific slot on your calendar so studying happens on purpose, not "whenever."</p>
+        </div>
+        <div class="technique">
+          <h4>Active recall</h4>
+          <p>Close your notes and quiz yourself. Retrieving information beats rereading it.</p>
+        </div>
+        <div class="technique">
+          <h4>Spaced repetition</h4>
+          <p>Review material over several days instead of cramming it into one night before the exam.</p>
+        </div>
+        <div class="technique">
+          <h4>Biggest task first</h4>
+          <p>Start the day with the hardest or most important task while your energy is highest.</p>
+        </div>
+        <div class="technique">
+          <h4>Protect your rest</h4>
+          <p>Schedule sleep and downtime like a class. A rested brain learns faster than a tired one.</p>
+        </div>
+      </div>
     </section>
 
     <section class="did-it-work">
@@ -262,6 +477,7 @@
   <script>
     const HOURS_IN_WEEK = 168;
     const FREE_TARGET = 15;
+    const STORAGE_KEY = "balanceu-v1";
 
     // perNight: value is hours per night and counts x7 toward the week
     const categories = [
@@ -273,13 +489,53 @@
       { id: "sleep",      label: "Sleep",                      color: "var(--c-sleep)",      min: 4, max: 12, step: 0.5, value: 7.5, perNight: true }
     ];
 
-    const slidersEl = document.getElementById("sliders");
-    const barEl = document.getElementById("bar");
-    const legendEl = document.getElementById("legend");
+    const $ = id => document.getElementById(id);
+    const slidersEl = $("sliders");
+    const barEl = $("bar");
+    const legendEl = $("legend");
+    const includeTasksEl = $("include-tasks");
 
     const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
 
-    // Build sliders, bar segments and legend
+    // ---------- Saved state ----------
+    let tasks = [];
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved) return;
+        categories.forEach(cat => {
+          const v = saved.sliders && saved.sliders[cat.id];
+          if (typeof v === "number" && v >= cat.min && v <= cat.max) cat.saved = v;
+        });
+        if (Array.isArray(saved.tasks)) {
+          tasks = saved.tasks.filter(t => t && typeof t.name === "string" && typeof t.due === "string" && typeof t.hours === "number");
+        }
+        if (typeof saved.includeTasks === "boolean") includeTasksEl.checked = saved.includeTasks;
+      } catch (e) { /* ignore unreadable saved data */ }
+    }
+
+    function saveState() {
+      try {
+        const sliders = {};
+        categories.forEach(cat => { sliders[cat.id] = parseFloat(cat.input.value); });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ sliders, tasks, includeTasks: includeTasksEl.checked }));
+      } catch (e) { /* storage unavailable (e.g. private mode) */ }
+    }
+
+    loadState();
+
+    // ---------- Build sliders, bar segments and legend ----------
+    function addBarItem(label, color, extraSwatchStyle = "") {
+      const segment = document.createElement("span");
+      segment.style.background = color;
+      barEl.appendChild(segment);
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="swatch" style="background:${color};${extraSwatchStyle}"></span><span>${label}: <span class="hrs"></span> hrs</span>`;
+      legendEl.appendChild(li);
+      return { segment, li, hrs: li.querySelector(".hrs") };
+    }
+
     categories.forEach(cat => {
       const wrap = document.createElement("div");
       wrap.className = "slider";
@@ -288,30 +544,47 @@
           <span><span class="swatch" style="background:${cat.color}"></span>${cat.label}</span>
           <output id="${cat.id}-out" for="${cat.id}"></output>
         </label>
-        <input type="range" id="${cat.id}" min="${cat.min}" max="${cat.max}" step="${cat.step}" value="${cat.value}">
+        <input type="range" id="${cat.id}" min="${cat.min}" max="${cat.max}" step="${cat.step}" value="${cat.saved ?? cat.value}">
       `;
       slidersEl.appendChild(wrap);
       cat.input = wrap.querySelector("input");
       cat.output = wrap.querySelector("output");
-      cat.input.addEventListener("input", update);
+      cat.input.addEventListener("input", () => { update(); saveState(); });
 
-      cat.segment = document.createElement("span");
-      cat.segment.style.background = cat.color;
-      barEl.appendChild(cat.segment);
-
-      const li = document.createElement("li");
-      li.innerHTML = `<span class="swatch" style="background:${cat.color}"></span><span>${cat.label}: <span class="hrs"></span> hrs</span>`;
-      legendEl.appendChild(li);
-      cat.legendHrs = li.querySelector(".hrs");
+      const item = addBarItem(cat.label, cat.color);
+      cat.segment = item.segment;
+      cat.legendHrs = item.hrs;
     });
 
-    const freeSegment = document.createElement("span");
-    freeSegment.style.background = "var(--c-free)";
-    barEl.appendChild(freeSegment);
-    const freeLi = document.createElement("li");
-    freeLi.innerHTML = `<span class="swatch" style="background:var(--c-free); border:1px solid #b2bec3"></span><span>Free time: <span class="hrs"></span> hrs</span>`;
-    legendEl.appendChild(freeLi);
-    const freeLegendHrs = freeLi.querySelector(".hrs");
+    const taskBar = addBarItem("Tasks due this week", "var(--c-tasks)");
+    const freeBar = addBarItem("Free time", "var(--c-free)", "border:1px solid #b2bec3");
+
+    // ---------- Task helpers ----------
+    function todayISO() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    // Whole days from today to the due date (negative = overdue)
+    function daysUntil(dueISO) {
+      const [y, m, d] = dueISO.split("-").map(Number);
+      const due = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((due - today) / 86400000);
+    }
+
+    function openTasksThisWeek() {
+      return tasks.filter(t => !t.done && daysUntil(t.due) <= 7);
+    }
+
+    function taskHoursThisWeek() {
+      return openTasksThisWeek().reduce((sum, t) => sum + t.hours, 0);
+    }
+
+    // ---------- Planner update ----------
+    let lastAssessment = "manageable";
 
     function update() {
       let committed = 0;
@@ -324,9 +597,12 @@
           : `${fmt(v)} hrs/wk`;
       });
 
+      const taskHours = includeTasksEl.checked ? taskHoursThisWeek() : 0;
+      committed += taskHours;
+
       const free = HOURS_IN_WEEK - committed;
-      document.getElementById("committed").textContent = fmt(committed);
-      document.getElementById("free").textContent = fmt(free);
+      $("committed").textContent = fmt(committed);
+      $("free").textContent = fmt(free);
 
       // Bar: scale to 168, or to total committed if over
       const scale = Math.max(HOURS_IN_WEEK, committed);
@@ -334,35 +610,176 @@
         cat.segment.style.width = (cat.weekly / scale * 100) + "%";
         cat.legendHrs.textContent = fmt(cat.weekly);
       });
-      freeSegment.style.width = (Math.max(free, 0) / scale * 100) + "%";
-      freeLegendHrs.textContent = fmt(Math.max(free, 0));
+      taskBar.segment.style.width = (taskHours / scale * 100) + "%";
+      taskBar.hrs.textContent = fmt(taskHours);
+      taskBar.li.hidden = taskHours === 0;
+      freeBar.segment.style.width = (Math.max(free, 0) / scale * 100) + "%";
+      freeBar.hrs.textContent = fmt(Math.max(free, 0));
       barEl.setAttribute("aria-label",
         categories.map(c => `${c.label} ${fmt(c.weekly)} hours`).join(", ") +
+        (taskHours ? `, tasks due this week ${fmt(taskHours)} hours` : "") +
         `, free time ${fmt(Math.max(free, 0))} hours`);
 
       // Assessment
-      const badge = document.getElementById("badge");
+      const badge = $("badge");
       if (free >= FREE_TARGET) {
+        lastAssessment = "manageable";
         badge.textContent = "Manageable";
-        badge.className = "badge manageable";
       } else if (free >= 5) {
+        lastAssessment = "tight";
         badge.textContent = "Tight";
-        badge.className = "badge tight";
       } else {
+        lastAssessment = "overloaded";
         badge.textContent = "Overloaded";
-        badge.className = "badge overloaded";
       }
+      badge.className = "badge " + lastAssessment;
 
       const sleep = parseFloat(categories.find(c => c.id === "sleep").input.value);
-      document.getElementById("sleep-warning").hidden = sleep >= 7;
+      $("sleep-warning").hidden = sleep >= 7;
 
       const extra = Math.max(0, Math.floor(free - FREE_TARGET));
-      document.getElementById("capacity").textContent = extra > 0
+      $("capacity").textContent = extra > 0
         ? `You could add about ${extra} more work hours while keeping ${FREE_TARGET} free hours.`
         : `You could add about 0 more work hours — you're already below ${FREE_TARGET} free hours.`;
+
+      updateTips(free, sleep);
     }
 
-    update();
+    // ---------- Tasks ----------
+    function renderTasks() {
+      const list = $("task-list");
+      list.innerHTML = "";
+
+      const sorted = [...tasks].sort((a, b) =>
+        (a.done - b.done) || a.due.localeCompare(b.due));
+
+      sorted.forEach(task => {
+        const li = document.createElement("li");
+        li.className = "task" + (task.done ? " done" : "");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = task.done;
+        check.setAttribute("aria-label", `Mark "${task.name}" as done`);
+        check.addEventListener("change", () => {
+          task.done = check.checked;
+          refreshAll();
+        });
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = task.name;
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const [y, m, d] = task.due.split("-").map(Number);
+        meta.textContent = "Due " + new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+        if (!task.done) {
+          const days = daysUntil(task.due);
+          if (days < 0 || days <= 2) {
+            const tag = document.createElement("span");
+            tag.className = "tag " + (days < 0 ? "overdue" : "soon");
+            tag.textContent = days < 0 ? "Overdue" : days === 0 ? "Due today" : days === 1 ? "Due tomorrow" : "Due soon";
+            meta.appendChild(tag);
+          }
+        }
+        info.append(name, meta);
+
+        const hours = document.createElement("span");
+        hours.className = "hours";
+        hours.textContent = `${fmt(task.hours)} hrs`;
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete";
+        del.textContent = "×";
+        del.setAttribute("aria-label", `Delete "${task.name}"`);
+        del.addEventListener("click", () => {
+          tasks = tasks.filter(t => t !== task);
+          refreshAll();
+        });
+
+        li.append(check, info, hours, del);
+        list.appendChild(li);
+      });
+
+      $("task-empty").hidden = tasks.length > 0;
+      $("open-count").textContent = tasks.filter(t => !t.done).length;
+      $("done-count").textContent = tasks.filter(t => t.done).length;
+      $("week-task-hours").textContent = fmt(taskHoursThisWeek());
+    }
+
+    function refreshAll() {
+      renderTasks();
+      update();
+      saveState();
+    }
+
+    $("task-due").value = todayISO();
+
+    $("task-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = $("task-name").value.trim();
+      const due = $("task-due").value;
+      const hours = parseFloat($("task-hours").value);
+      if (!name || !due || !(hours > 0)) return;
+      tasks.push({ id: Date.now() + Math.random(), name, due, hours, done: false });
+      $("task-name").value = "";
+      $("task-name").focus();
+      refreshAll();
+    });
+
+    includeTasksEl.addEventListener("change", () => { update(); saveState(); });
+
+    $("reset").addEventListener("click", () => {
+      categories.forEach(cat => { cat.input.value = cat.value; });
+      update();
+      saveState();
+    });
+
+    // ---------- Tips ----------
+    function updateTips(free, sleep) {
+      const tips = [];
+      const weekTasks = openTasksThisWeek();
+      const overdue = tasks.filter(t => !t.done && daysUntil(t.due) < 0);
+      const employment = parseFloat(categories.find(c => c.id === "employment").input.value);
+
+      if (lastAssessment === "manageable") {
+        tips.push(`Your week looks manageable with about ${fmt(Math.max(free, 0))} free hours. Protect some of that time for rest and fun, not just more work.`);
+        tips.push("Use the extra breathing room to get ahead on big projects so future weeks stay balanced too.");
+      } else if (lastAssessment === "tight") {
+        tips.push("Your week is tight. Look for one commitment you can shorten, move to next week, or ask for help with.");
+        tips.push("Time-block your study sessions now so they don't get squeezed out by everything else.");
+      } else {
+        tips.push("Your week is overloaded. Something has to give: consider fewer work shifts, dropping an optional activity, or talking to a professor about an extension.");
+        tips.push("Check in with your academic advisor or campus counseling center if this is becoming a regular pattern.");
+      }
+
+      if (sleep < 7) {
+        tips.push("Sleep is below 7 hours a night. Cutting sleep to fit more in usually backfires: memory, focus, and mood all drop.");
+      }
+      if (employment > 20 && lastAssessment !== "manageable") {
+        tips.push(`You're working ${fmt(employment)} hours a week. Ask your employer whether a lighter schedule is possible during exams or busy weeks.`);
+      }
+      if (overdue.length) {
+        tips.push(`You have ${overdue.length} overdue task${overdue.length > 1 ? "s" : ""}. Tackle ${overdue.length > 1 ? "those" : "it"} first, or reach out to your instructor if you need more time.`);
+      }
+      if (weekTasks.length >= 4) {
+        tips.push(`${weekTasks.length} tasks are due in the next 7 days. Start the biggest one first and break it into smaller steps.`);
+      } else if (tasks.length === 0) {
+        tips.push("Add your upcoming assignments in the task list to see how they affect your week.");
+      }
+
+      const list = $("tips-list");
+      list.innerHTML = "";
+      tips.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        list.appendChild(li);
+      });
+    }
+
+    refreshAll();
   </script>
 </body>
 </html>
