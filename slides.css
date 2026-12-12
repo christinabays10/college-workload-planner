@@ -1,0 +1,200 @@
+/* Shared styles for presentation.html and takeaways.html.
+   Colors and fonts match the BalanceU tool (index.html). */
+:root {
+  --lavender: #e9e3f7;
+  --lavender-deep: #5b4b8a;
+  --text: #24212e;
+  --muted: #5f5a6e;
+  --card: #ffffff;
+  --bg: #f8f7fc;
+  --border: #e2deee;
+
+  --accent-1: #6c5ce7;
+  --accent-2: #0984e3;
+  --accent-3: #00b894;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--lavender);
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* The 16:9 slide: as large as the window allows.
+   Sizes inside use cqw (1% of slide width) so text scales with the slide. */
+.slide {
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: var(--bg);
+  container-type: inline-size;
+  padding: 3.5cqw 4.5cqw;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2cqw;
+  padding-bottom: 1.4cqw;
+  border-bottom: 0.25cqw solid var(--lavender-deep);
+}
+.topbar .name {
+  margin: 0;
+  font-size: 4.2cqw;
+  line-height: 1.1;
+  color: var(--lavender-deep);
+  letter-spacing: -0.02em;
+}
+.topbar .course {
+  margin: 0;
+  font-size: 1.6cqw;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- Content area ---------- */
+.content {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 3.5cqw;
+  padding-top: 2.8cqw;
+}
+.content.two-col { grid-template-columns: 1.35fr 1fr; }
+
+/* Text blocks with a colored label and accent bar on the left */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.6cqw;
+}
+.block {
+  border-left: 0.45cqw solid var(--accent);
+  padding: 0.3cqw 0 0.3cqw 1.6cqw;
+}
+.block:nth-child(1) { --accent: var(--accent-1); }
+.block:nth-child(2) { --accent: var(--accent-2); }
+.block:nth-child(3) { --accent: var(--accent-3); }
+.block .label {
+  display: inline-block;
+  font-size: 1.05cqw;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0.2cqw 0.9cqw;
+  margin-bottom: 0.6cqw;
+}
+.block p {
+  margin: 0;
+  font-size: 1.55cqw;
+}
+
+/* Large clickable cards */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+}
+.card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.2cqw 2.6cqw;
+  background: var(--card);
+  border: 0.15cqw solid var(--border);
+  border-radius: 1.4cqw;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover {
+  transform: translateY(-0.2cqw);
+  border-color: var(--lavender-deep);
+  box-shadow: 0 0.8cqw 2cqw rgba(91, 75, 138, 0.15);
+}
+.card:focus-visible {
+  outline: 0.3cqw solid #b8a9e8;
+  outline-offset: 0.3cqw;
+}
+.card .card-title {
+  font-size: 3cqw;
+  font-weight: 700;
+  color: var(--lavender-deep);
+  line-height: 1.15;
+}
+.card .card-text {
+  margin-top: 0.6cqw;
+  font-size: 1.5cqw;
+  color: var(--muted);
+}
+.card.primary {
+  background: var(--lavender-deep);
+  border-color: var(--lavender-deep);
+}
+.card.primary .card-title { color: #fff; }
+.card.primary .card-text { color: #e9e3f7; }
+
+/* Back link */
+.back {
+  font-size: 1.4cqw;
+  font-weight: 600;
+  color: var(--lavender-deep);
+  text-decoration: none;
+}
+.back:hover { text-decoration: underline; }
+
+.placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- Small or portrait screens: drop the fixed 16:9 frame and scroll ---------- */
+@media (max-width: 700px), (orientation: portrait) {
+  body {
+    display: block;
+    overflow: auto;
+    background: var(--bg);
+  }
+  .slide {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 100vh;
+    padding: 1.5rem 1.25rem 2rem;
+    box-shadow: none;
+  }
+  .topbar { flex-direction: column; gap: 0.3rem; padding-bottom: 0.9rem; border-bottom-width: 2px; }
+  .topbar .name { font-size: 2.2rem; }
+  .topbar .course { font-size: 1rem; }
+  .content { padding-top: 1.5rem; gap: 1.5rem; }
+  .content.two-col { grid-template-columns: 1fr; }
+  .blocks { gap: 1.2rem; }
+  .block { border-left-width: 4px; padding-left: 1rem; }
+  .block .label { font-size: 0.75rem; padding: 0.15rem 0.6rem; margin-bottom: 0.4rem; }
+  .block p { font-size: 1rem; }
+  .cards { gap: 1rem; }
+  .card { padding: 1.25rem 1.4rem; border-radius: 12px; border-width: 1px; }
+  .card .card-title { font-size: 1.6rem; }
+  .card .card-text { font-size: 1rem; margin-top: 0.3rem; }
+  .card:hover { transform: none; }
+  .back { font-size: 1rem; }
+}
